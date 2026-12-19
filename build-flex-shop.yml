@@ -1,0 +1,19 @@
+      - name: Fix removeAt in MainActivity
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project/app/src/main/java/com/flexshop/app/MainActivity.kt")
+          s = p.read_text()
+
+          old = ".remove(index)"
+          new = ".removeAt(index)"
+
+          count = s.count(old)
+          if count == 0:
+              raise SystemExit("Не найдено .remove(index) в MainActivity.kt")
+
+          s = s.replace(old, new)
+          p.write_text(s)
+          print(f"Исправлено: {count}")
+          PY
