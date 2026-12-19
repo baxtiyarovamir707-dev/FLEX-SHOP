@@ -23,7 +23,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip FLEX_SHOP_phone_build.zip -d project
+         unzip FLEX_SHOP_phone_build_fixed.zip -d project 
 
       - name: Build APK
         run: |
