@@ -1,0 +1,92 @@
+
+name: FLEX SHOP APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
+        run: |
+          unzip -q FLEX_SHOP_phone_build_fixed.zip -d project
+
+      - name: Fix Kotlin source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project/app/src/main/java/com/flexshop/app/MainActivity.kt")
+
+          if not p.exists():
+              raise SystemExit("MainActivity.kt not found")
+
+          s = p.read_text()
+          s = s.replace(".remove(index)", ".removeAt(index)")
+          p.write_text(s)
+
+          print("MainActivity.kt checked and fixed")
+
+          PY
+
+      - name: Set Java and Kotlin target to 17
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("project/app/build.gradle.kts")
+          s = p.read_text()
+
+          block = """compileOptions {
+              sourceCompatibility = JavaVersion.VERSION_17
+              targetCompatibility = JavaVersion.VERSION_17
+          }"""
+
+          if re.search(r'compileOptions\s*\{', s):
+              s = re.sub(r'compileOptions\s*\{[^}]*\}', block, s, count=1)
+          else:
+              s = re.sub(r'(android\s*\{)', r'\1\n    ' + block, s, count=1)
+
+          s = s.replace("JavaVersion.VERSION_1_8", "JavaVersion.VERSION_17")
+
+          if "kotlinOptions" in s:
+              s = re.sub(
+                  r'jvmTarget\s*=\s*"[^"]+"',
+                  'jvmTarget = "17"',
+                  s
+              )
+
+          p.write_text(s)
+          print("Java/Kotlin target set to 17")
+          PY
+
+      - name: Build APK
+        run: |
+          cd project
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FLEX-SHOP-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
