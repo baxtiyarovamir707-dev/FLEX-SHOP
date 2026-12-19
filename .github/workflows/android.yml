@@ -1,38 +1,36 @@
 
-name: Build FLEX SHOP APK
 
-on:
-  workflow_dispatch:
-  push:
-    branches: [main]
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
+android {
+    namespace = "com.flexshop.app"
+    compileSdk = 35
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+    defaultConfig {
+        applicationId = "com.flexshop.app"
+        minSdk = 23
+        targetSdk = 35
+        versionCode = 1
+        versionName = "1.0"
+    }
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 
-      - name: Extract project
-        run: unzip FLEX_SHOP_phone_build_fixed.zip -d project
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
 
-      - name: Build APK
-        run: |
-          cd project
-          gradle assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: FLEX-SHOP-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
-
-
+dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("com.google.android.material:material:1.12.0")
+    implementation("androidx.activity:activity-ktx:1.10.0")
+    implementation("io.coil-kt:coil:2.7.0")
+}
