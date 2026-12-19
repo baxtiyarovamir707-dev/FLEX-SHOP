@@ -1,0 +1,27 @@
+
+      - name: Fix Kotlin source
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          p = Path("project/app/src/main/java/com/flexshop/app/MainActivity.kt")
+
+          if not p.exists():
+              raise SystemExit("MainActivity.kt not found")
+
+          s = p.read_text()
+          s, count = re.subn(
+              r'\bremove\s*\(\s*index\s*\)',
+              'removeAt(index)',
+              s
+          )
+
+          p.write_text(s)
+
+          print(f"Fixed occurrences: {count}")
+          print("Line 115:", p.read_text().splitlines()[114])
+
+          if "remove(index)" in p.read_text():
+              raise SystemExit("Old remove(index) still exists")
+          PY
